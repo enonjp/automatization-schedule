@@ -3,7 +3,6 @@ version: "3.8"
 services:
   n8n:
     image: n8nio/n8n:latest
-    container_name: n8n
     restart: always
     ports:
       - "5678:5678"
@@ -19,5 +18,5 @@ services:
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       - N8N_GOOGLE_MAIL_CLIENT_ID=1045722419346-3ftf659o5is5u7egpn0t3bf95bps1tu8.apps.googleusercontent.com
       - N8N_GOOGLE_MAIL_CLIENT_SECRET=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
-    volumes:
-      - ./n8n:/home/node/.n8n
+    # volumes:
+    #   - ./n8n:/home/node/.n8n
