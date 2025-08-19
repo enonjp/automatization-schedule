@@ -15,7 +15,7 @@ services:
       - N8N_PORT=5678
       - N8N_PROTOCOL=http
       - GENERIC_TIMEZONE=Asia/Tokyo
-      - N8N_EDITOR_BASE_URL=http://backend-scheduleauto-bshpmd-ad29d4-206-189-158-210.traefik.me:5678
+      - N8N_EDITOR_BASE_URL=http://backend-n8n-qckbwr-333917-206-189-158-210.traefik.me
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       - N8N_GOOGLE_MAIL_CLIENT_ID=1045722419346-3ftf659o5is5u7egpn0t3bf95bps1tu8.apps.googleusercontent.com
       - N8N_GOOGLE_MAIL_CLIENT_SECRET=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
