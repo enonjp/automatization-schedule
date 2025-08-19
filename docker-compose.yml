@@ -12,12 +12,18 @@ services:
       - N8N_BASIC_AUTH_PASSWORD=Admin123
       - N8N_HOST=0.0.0.0
       - N8N_PORT=5678
-      - N8N_PROTOCOL=http
+      - N8N_PROTOCOL=https
       - GENERIC_TIMEZONE=Asia/Tokyo
-      - N8N_EDITOR_BASE_URL=https://backend-n8n-qckbwr-97320c-206-189-158-210.traefik.me:5678
-      - WEBHOOK_URL=https://backend-n8n-qckbwr-97320c-206-189-158-210.traefik.me
+      - N8N_EDITOR_BASE_URL=https://backend-n8n-qckbwr-97320c-206-189-158-210.traefik.me
+      - WEBHOOK_URL=https://backend-n8n-qckbwr-97320c-206-189-158-210.traefik.me/
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       - N8N_GOOGLE_MAIL_CLIENT_ID=1045722419346-3ftf659o5is5u7egpn0t3bf95bps1tu8.apps.googleusercontent.com
       - N8N_GOOGLE_MAIL_CLIENT_SECRET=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
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.n8n.rule=Host(`backend-n8n-qckbwr-97320c-206-189-158-210.traefik.me`)"
+      - "traefik.http.routers.n8n.entrypoints=websecure"
+      - "traefik.http.routers.n8n.tls.certresolver=myresolver"
+      - "traefik.http.services.n8n.loadbalancer.server.port=5678"  
     # volumes:
     #   - ./n8n:/home/node/.n8n
