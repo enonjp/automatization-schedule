@@ -1,22 +1,21 @@
 N8N installation on docker
 
+Use docker-compose.yml in compose path of DokPloy
+DokPloy will imstall N8N using the image in docker-compose.yml
 
-
-docker run -d --name n8n --restart unless-stopped -p 5678:5678 n8nio/n8n
-
-
-
-Make sure you create user with Username as admin and Password as admin
-
-
-
-
+After this, add domain using 5678 as the port and Lets Encrypt as Https certificate provider.
+Access N8N using after validating the DNS
 
 In docker-compose.yml,
 
-&nbsp; N8N\_HOST=your.server.domain.or.ip
+N8N_EDITOR_BASE_URL=your.server.domain.or.ip
+and
+WEBHOOK_URL=your.server.domain.or.ip
 
 Replace your.server.domain.or.ip with your server’s IP or domain.
 
+create User Account on N8N and import Shecduler.json as a new workflow
+Set the google credentials
+and make sure the workflow is in active state.
 
 

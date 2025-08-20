@@ -1,1 +1,301 @@
-[{"createdAt":"2025-05-21T08:08:02.622Z","updatedAt":"2025-07-16T07:05:50.000Z","id":"0Oh9CjMFtaZDhmRb","name":"Scheduler","active":true,"isArchived":false,"nodes":[{"parameters":{},"id":"f94fa42b-2e3e-4a9b-a0c5-a23c65ffbc92","name":"Manual Trigger","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[1820,-120]},{"parameters":{"authentication":"oAuth2","sheetId":"1nD7soqDZyFTjX4nsOPfDvRR_sznLTuhMHXlksDsijf8","range":"2025!B1:M","rawData":true,"options":{"valueRenderMode":"UNFORMATTED_VALUE"}},"id":"bf2e6af0-d2ee-49f9-9815-44d38df6408b","name":"Read Google Sheet","type":"n8n-nodes-base.googleSheets","typeVersion":1,"position":[2000,-120],"credentials":{"googleSheetsOAuth2Api":{"id":"X0PhyqxGy5QUhOMv","name":"Google Sheets account"}}},{"parameters":{"functionCode":"// Parse raw sheet data from first input item\nconst [header, ...rows] = $input.first().json.data;\n\n// Convert array of arrays to array of objects (with empty cells handled)\nconst items = rows.map(row => {\n  const obj = {};\n  header.forEach((col, idx) => {\n    obj[col || `Column${idx + 1}`] = row[idx] !== undefined ? row[idx] : '';\n  });\n  return { json: obj };\n});\n\n// Continue with your original transformation\nconst oldHeaders = Object.keys(items[0].json);\nconst dataRows = items.map(i => Object.values(i.json));\nconst shiftedRows = dataRows.map(row => row.slice(3, 12));\nconst newHeaders = oldHeaders.slice(3, 12);\n\nconst today = new Date();\nconst addDays = (date, days) => new Date(date.getTime() + days * 86400000);\nconst fourWeeksLater = addDays(today, 21);\nconst dayOfWeek = fourWeeksLater.getDay();\nconst mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;\nconst weekMonday = addDays(fourWeeksLater, mondayOffset);\n\nconst formatDate = (d) => d.toISOString().split('T')[0];\nconst tuesday = addDays(weekMonday, 1);\nconst wednesday = addDays(weekMonday, 2);\nconst thursday = addDays(weekMonday, 3);\nconst futureDates = [\n  `${formatDate(tuesday)} (Tue)`,\n  `${formatDate(wednesday)} (Wed)`,\n  `${formatDate(thursday)} (Thu)`\n];\n\n// Add 3 empty strings for the new headers in each row\nshiftedRows.forEach(row => row.push('', '', ''));\n\n// Step 4: Append future dates to the headers\nconst finalHeaders = [...newHeaders, ...futureDates];\n\n// Step 5: Combine headers and data rows\nconst fullData = [finalHeaders, ...shiftedRows];\n\n// Step 6: Flatten and chunk\nconst flattened = fullData.flat();\n\nconst chunkSize = 12;\nconst chunkedData = [];\n\nfor (let i = 0; i < flattened.length; i += chunkSize) {\n  const chunk = flattened.slice(i, i + chunkSize);\n  chunkedData.push(chunk);\n}\n\nreturn {\n  data: chunkedData\n};"},"id":"5d7957c5-da14-48b4-a406-4ace8613ce89","name":"Transform Sheet Data","type":"n8n-nodes-base.function","typeVersion":1,"position":[2240,-120]},{"parameters":{"authentication":"oAuth2","operation":"update","sheetId":"1nD7soqDZyFTjX4nsOPfDvRR_sznLTuhMHXlksDsijf8","range":"2025!B1:AC10","rawData":true,"options":{"valueInputMode":"RAW"}},"id":"4d5d164f-b398-4b6b-a280-96c032b19344","name":"Overwrite Read Sheet","type":"n8n-nodes-base.googleSheets","typeVersion":1,"position":[2480,-120],"credentials":{"googleSheetsOAuth2Api":{"id":"X0PhyqxGy5QUhOMv","name":"Google Sheets account"}}},{"parameters":{"content":"Overwrites data in the sheet named 2025\nCurrenly there are 10 rows in total including the header row.\n So the range when you double click this node is set to 2025!B1:AC10\n(Where AC10 represents the total rows)\nWhen a new employee is added, or deleted change this accordingly\n","height":240},"type":"n8n-nodes-base.stickyNote","typeVersion":1,"position":[2420,-360],"id":"b86a233a-efc1-458f-95a1-f17b089b5214","name":"Sticky Note"},{"parameters":{"content":"Reads the google sheet specified by using the Spreadsheet ID. Feeds the read data to next node\n","height":100,"width":200},"type":"n8n-nodes-base.stickyNote","typeVersion":1,"position":[1960,-220],"id":"370de16b-1f0e-442b-94d5-f3872145ec32","name":"Sticky Note1"},{"parameters":{"content":"This node contains a javascript method that gets data from previous node, deletes first 3 column data, adds data for 3 new columns and send the data in row format to next node","height":140,"width":220},"type":"n8n-nodes-base.stickyNote","typeVersion":1,"position":[2180,-260],"id":"dfc4f1b4-8dfc-471a-af7f-ba7f5046209b","name":"Sticky Note2"},{"parameters":{"sendTo":"shanthala.enon@gmail.com, shanthala_rao@hotmail.com","subject":"Schedule update reminder","message":"Hello everyone,<br> Please update your schedules as always.<br> Thanks.","options":{"appendAttribution":false,"senderName":"Shu Tomo"}},"type":"n8n-nodes-base.gmail","typeVersion":2.1,"position":[2740,-120],"id":"131ce126-bfdd-4f6c-ac83-3ef3997f1d29","name":"Gmail","webhookId":"a80236e4-5994-44cb-b362-44161677035e","credentials":{"gmailOAuth2":{"id":"Btk3lx5YwpDVrj72","name":"Gmail account"}}},{"parameters":{"rule":{"interval":[{"field":"cronExpression","expression":"0 0 6 * * 2"}]}},"type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[1820,60],"id":"24fddfac-d230-4c61-b6ab-051c88f93a58","name":"Schedule Trigger1"},{"parameters":{"content":"Sends email to all the users to update the schedule","height":80,"width":220},"type":"n8n-nodes-base.stickyNote","typeVersion":1,"position":[2700,-200],"id":"b8636117-66e0-49d3-826f-b4a700fe6a74","name":"Sticky Note3"},{"parameters":{"content":"Schedule the workflow to run at a scheduled time (Set at 6am every Tuesday","height":80,"width":220},"type":"n8n-nodes-base.stickyNote","typeVersion":1,"position":[1760,200],"id":"8c68fd61-9fdc-474b-90e8-1f89abacee26","name":"Sticky Note4"},{"parameters":{"content":"Used for testing the workflow","height":80,"width":150},"type":"n8n-nodes-base.stickyNote","typeVersion":1,"position":[1800,-220],"id":"ea000342-39d1-4afe-86cc-bb258fd1f5b2","name":"Sticky Note5"},{"parameters":{"content":"# Description: ## This workflow is used to \n1. Read a the Scheduler google sheet \n2. Transform the sheet Data \n3. Rewrite the sheet (delete 3 old columns and add 3 new columns)\n4. Send an email\n5. Execute every Tuesday at 6 AM\n","height":180,"width":1250},"type":"n8n-nodes-base.stickyNote","typeVersion":1,"position":[1800,-620],"id":"86d8d5c6-c6b1-4ac3-b409-bb437311a159","name":"Sticky Note6"}],"connections":{"Manual Trigger":{"main":[[{"node":"Read Google Sheet","type":"main","index":0}]]},"Read Google Sheet":{"main":[[{"node":"Transform Sheet Data","type":"main","index":0}]]},"Transform Sheet Data":{"main":[[{"node":"Overwrite Read Sheet","type":"main","index":0}]]},"Overwrite Read Sheet":{"main":[[{"node":"Gmail","type":"main","index":0}]]},"Schedule Trigger1":{"main":[[{"node":"Read Google Sheet","type":"main","index":0}]]}},"settings":{"executionOrder":"v1","timezone":"Asia/Tokyo","callerPolicy":"workflowsFromSameOwner"},"staticData":{"node:Schedule Trigger1":{"recurrenceRules":[]}},"meta":{"templateCredsSetupCompleted":true},"pinData":{},"versionId":"a540da51-b901-40aa-9d56-97a5b10bc0f8","triggerCount":1,"tags":[]}]
+{
+  "name": "Scheduler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f94fa42b-2e3e-4a9b-a0c5-a23c65ffbc92",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "sheetId": "1nD7soqDZyFTjX4nsOPfDvRR_sznLTuhMHXlksDsijf8",
+        "range": "2025!B1:M",
+        "rawData": true,
+        "options": {
+          "valueRenderMode": "UNFORMATTED_VALUE"
+        }
+      },
+      "id": "bf2e6af0-d2ee-49f9-9815-44d38df6408b",
+      "name": "Read Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        -120
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "X0PhyqxGy5QUhOMv",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Parse raw sheet data from first input item\nconst [header, ...rows] = $input.first().json.data;\n\n// Convert array of arrays to array of objects (with empty cells handled)\nconst items = rows.map(row => {\n  const obj = {};\n  header.forEach((col, idx) => {\n    obj[col || `Column${idx + 1}`] = row[idx] !== undefined ? row[idx] : '';\n  });\n  return { json: obj };\n});\n\n// Continue with your original transformation\nconst oldHeaders = Object.keys(items[0].json);\nconst dataRows = items.map(i => Object.values(i.json));\nconst shiftedRows = dataRows.map(row => row.slice(3, 12));\nconst newHeaders = oldHeaders.slice(3, 12);\n\nconst today = new Date();\nconst addDays = (date, days) => new Date(date.getTime() + days * 86400000);\nconst fourWeeksLater = addDays(today, 21);\nconst dayOfWeek = fourWeeksLater.getDay();\nconst mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;\nconst weekMonday = addDays(fourWeeksLater, mondayOffset);\n\nconst formatDate = (d) => d.toISOString().split('T')[0];\nconst tuesday = addDays(weekMonday, 1);\nconst wednesday = addDays(weekMonday, 2);\nconst thursday = addDays(weekMonday, 3);\nconst futureDates = [\n  `${formatDate(tuesday)} (Tue)`,\n  `${formatDate(wednesday)} (Wed)`,\n  `${formatDate(thursday)} (Thu)`\n];\n\n// Add 3 empty strings for the new headers in each row\nshiftedRows.forEach(row => row.push('', '', ''));\n\n// Step 4: Append future dates to the headers\nconst finalHeaders = [...newHeaders, ...futureDates];\n\n// Step 5: Combine headers and data rows\nconst fullData = [finalHeaders, ...shiftedRows];\n\n// Step 6: Flatten and chunk\nconst flattened = fullData.flat();\n\nconst chunkSize = 12;\nconst chunkedData = [];\n\nfor (let i = 0; i < flattened.length; i += chunkSize) {\n  const chunk = flattened.slice(i, i + chunkSize);\n  chunkedData.push(chunk);\n}\n\nreturn {\n  data: chunkedData\n};"
+      },
+      "id": "5d7957c5-da14-48b4-a406-4ace8613ce89",
+      "name": "Transform Sheet Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "update",
+        "sheetId": "1nD7soqDZyFTjX4nsOPfDvRR_sznLTuhMHXlksDsijf8",
+        "range": "2025!B1:AC10",
+        "rawData": true,
+        "options": {
+          "valueInputMode": "RAW"
+        }
+      },
+      "id": "4d5d164f-b398-4b6b-a280-96c032b19344",
+      "name": "Overwrite Read Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        2480,
+        -120
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "X0PhyqxGy5QUhOMv",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Overwrites data in the sheet named 2025\nCurrenly there are 10 rows in total including the header row.\n So the range when you double click this node is set to 2025!B1:AC10\n(Where AC10 represents the total rows)\nWhen a new employee is added, or deleted change this accordingly\n",
+        "height": 240
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        -360
+      ],
+      "id": "b86a233a-efc1-458f-95a1-f17b089b5214",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Reads the google sheet specified by using the Spreadsheet ID. Feeds the read data to next node\n",
+        "height": 100,
+        "width": 200
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1960,
+        -220
+      ],
+      "id": "370de16b-1f0e-442b-94d5-f3872145ec32",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "This node contains a javascript method that gets data from previous node, deletes first 3 column data, adds data for 3 new columns and send the data in row format to next node",
+        "height": 140,
+        "width": 220
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2180,
+        -260
+      ],
+      "id": "dfc4f1b4-8dfc-471a-af7f-ba7f5046209b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "sendTo": "shanthala.enon@gmail.com, shanthala_rao@hotmail.com",
+        "subject": "Schedule update reminder",
+        "message": "Hello everyone,<br> Please update your schedules as always.<br> Thanks.",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Shu Tomo"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2740,
+        -120
+      ],
+      "id": "131ce126-bfdd-4f6c-ac83-3ef3997f1d29",
+      "name": "Gmail",
+      "webhookId": "a80236e4-5994-44cb-b362-44161677035e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Btk3lx5YwpDVrj72",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 0 6 * * 2"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1820,
+        60
+      ],
+      "id": "24fddfac-d230-4c61-b6ab-051c88f93a58",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "content": "Sends email to all the users to update the schedule",
+        "height": 80,
+        "width": 220
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2700,
+        -200
+      ],
+      "id": "b8636117-66e0-49d3-826f-b4a700fe6a74",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "Schedule the workflow to run at a scheduled time (Set at 6am every Tuesday",
+        "height": 80,
+        "width": 220
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        200
+      ],
+      "id": "8c68fd61-9fdc-474b-90e8-1f89abacee26",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "Used for testing the workflow",
+        "height": 80,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        -220
+      ],
+      "id": "ea000342-39d1-4afe-86cc-bb258fd1f5b2",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "# Description: ## This workflow is used to \n1. Read a the Scheduler google sheet \n2. Transform the sheet Data \n3. Rewrite the sheet (delete 3 old columns and add 3 new columns)\n4. Send an email\n5. Execute every Tuesday at 6 AM\n",
+        "height": 180,
+        "width": 1250
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        -620
+      ],
+      "id": "86d8d5c6-c6b1-4ac3-b409-bb437311a159",
+      "name": "Sticky Note6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "Transform Sheet Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform Sheet Data": {
+      "main": [
+        [
+          {
+            "node": "Overwrite Read Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Overwrite Read Sheet": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Read Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tokyo",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "a540da51-b901-40aa-9d56-97a5b10bc0f8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e28a953d1658c23206a0108987e33a22d6d6f02c54f84f4277afd21b71828edc"
+  },
+  "id": "0Oh9CjMFtaZDhmRb",
+  "tags": []
+}
