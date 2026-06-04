@@ -12,9 +12,9 @@ services:
       - N8N_BASIC_AUTH_USER=shanthala.enon@gmail.com
       - N8N_BASIC_AUTH_PASSWORD=Admin123
       # --- Networking ---
-      - N8N_HOST=0.0.0.0
+      - N8N_HOST=backend-n8n-qckbwr-97320c-206-189-158-210.traefik.me
       - N8N_PORT=5678
-      - N8N_PROTOCOL=http
+      - N8N_PROTOCOL=https
       - N8N_TRUSTED_PROXIES=0.0.0.0/0
       # --- Timezone ---
       - GENERIC_TIMEZONE=Asia/Tokyo
