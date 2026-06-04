@@ -12,15 +12,15 @@ services:
       - N8N_BASIC_AUTH_USER=shanthala.enon@gmail.com
       - N8N_BASIC_AUTH_PASSWORD=Admin123
       # --- Networking ---
-      - N8N_HOST=backend-n8n-qckbwr-97320c-206-189-158-210.traefik.me
+      - N8N_HOST=backend-n8n-qckbwr-d92e0f-206-189-158-210.sslip.io
       - N8N_PORT=5678
       - N8N_PROTOCOL=https
       - N8N_TRUSTED_PROXIES=0.0.0.0/0
       # --- Timezone ---
       - GENERIC_TIMEZONE=Asia/Tokyo
       # --- External URLs (important for OAuth!) ---
-      - N8N_EDITOR_BASE_URL=https://backend-n8n-qckbwr-97320c-206-189-158-210.traefik.me
-      - WEBHOOK_URL=https://backend-n8n-qckbwr-97320c-206-189-158-210.traefik.me/
+      - N8N_EDITOR_BASE_URL=https://backend-n8n-qckbwr-d92e0f-206-189-158-210.sslip.io
+      - WEBHOOK_URL=https://backend-n8n-qckbwr-d92e0f-206-189-158-210.sslip.io/
       # --- Optional (keeps permissions strict) ---
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
 
